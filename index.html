@@ -316,6 +316,7 @@
   }
 
   function jump(){
+    console.log('[DBG] jump() called onGround='+state.onGround+' dist='+Math.floor(state.distance));
     if(state.onGround){
       state.vy = JUMP_VY;
       state.onGround = false;
@@ -327,6 +328,7 @@
     var type = OBS_TYPES[Math.floor(Math.random()*OBS_TYPES.length)];
     var h = (type==='bush') ? 38+Math.random()*8 : (type==='rock' ? 40+Math.random()*10 : 46+Math.random()*8);
     var w = (type==='bush') ? 58 : (type==='rock'? 50 : 38);
+    console.log('[DBG] spawn type='+type+' w='+w.toFixed(1)+' h='+h.toFixed(1)+' dist='+Math.floor(state.distance)+' W='+W);
     state.obstacles.push({x:W+60, type:type, w:w, h:h, passed:false});
   }
 
@@ -358,7 +360,9 @@
         if(dx < (o.w*0.42*scaleFactor + 9*scaleFactor)){
           var obsTopY = -o.h*scaleFactor;
           var playerBottomAllowance = state.playerY + ( -14*scaleFactor ); // generous forgiveness for kids
+          console.log('[DBG] collide-check dist='+Math.floor(state.distance)+' playerY='+state.playerY.toFixed(1)+' onGround='+state.onGround+' dx='+dx.toFixed(1)+' thresh='+(o.w*0.42*scaleFactor + 9*scaleFactor).toFixed(1)+' obsTopY='+obsTopY.toFixed(1)+' allowance='+playerBottomAllowance.toFixed(1)+' type='+o.type);
           if(playerBottomAllowance > obsTopY*0.5){
+            console.log('[DBG] GAMEOVER TRIGGERED dist='+Math.floor(state.distance));
             gameOver(); return;
           }
         }
