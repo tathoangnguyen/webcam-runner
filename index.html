@@ -295,7 +295,9 @@
   }
 
   // ---------- Game state (single lane, jump-only) ----------
-  var GROUND_SPEED_BASE = 3.0;
+  var GROUND_SPEED_BASE = 2.4;
+  var GRAVITY = 0.5;
+  var JUMP_VY = -15.5;
   var state = {
     running:false,
     playerY:0, vy:0, onGround:true,
@@ -310,12 +312,12 @@
   function resetGame(){
     state.playerY=0; state.vy=0; state.onGround=true;
     state.speed=GROUND_SPEED_BASE; state.distance=0; state.obstacles=[];
-    state.spawnDist = 420; state.frame=0; state.squashT=0;
+    state.spawnDist = 600; state.frame=0; state.squashT=0;
   }
 
   function jump(){
     if(state.onGround){
-      state.vy = -16.5;
+      state.vy = JUMP_VY;
       state.onGround = false;
       state.squashT = 6;
     }
@@ -323,18 +325,18 @@
 
   function spawnObstacle(){
     var type = OBS_TYPES[Math.floor(Math.random()*OBS_TYPES.length)];
-    var h = (type==='bush') ? 46+Math.random()*10 : (type==='rock' ? 50+Math.random()*16 : 58+Math.random()*10);
-    var w = (type==='bush') ? 60 : (type==='rock'? 54 : 40);
+    var h = (type==='bush') ? 38+Math.random()*8 : (type==='rock' ? 40+Math.random()*10 : 46+Math.random()*8);
+    var w = (type==='bush') ? 58 : (type==='rock'? 50 : 38);
     state.obstacles.push({x:W+60, type:type, w:w, h:h, passed:false});
   }
 
   function update(){
     state.frame++;
     state.distance += state.speed;
-    state.speed = Math.min(7.2, GROUND_SPEED_BASE + state.distance/11000);
+    state.speed = Math.min(6.2, GROUND_SPEED_BASE + state.distance/14000);
 
     if(!state.onGround){
-      state.vy += 0.85;
+      state.vy += GRAVITY;
       state.playerY += state.vy;
       if(state.playerY >= 0){ state.playerY = 0; state.vy = 0; state.onGround = true; }
     }
@@ -343,7 +345,7 @@
     state.spawnDist -= state.speed;
     if(state.spawnDist <= 0){
       spawnObstacle();
-      state.spawnDist = 230 + Math.random()*110;
+      state.spawnDist = 260 + Math.random()*120;
     }
 
     var scaleFactor = W/480;
@@ -353,10 +355,10 @@
       if(o.x < -80){ state.obstacles.splice(i,1); continue; }
       if(!o.passed){
         var dx = Math.abs(o.x - PLAYER_X);
-        if(dx < (o.w*0.5*scaleFactor*0.55 + 16*scaleFactor)){
+        if(dx < (o.w*0.42*scaleFactor + 9*scaleFactor)){
           var obsTopY = -o.h*scaleFactor;
-          var playerBottomAllowance = state.playerY + ( -8*scaleFactor ); // small forgiveness
-          if(playerBottomAllowance > obsTopY*0.78){
+          var playerBottomAllowance = state.playerY + ( -14*scaleFactor ); // generous forgiveness for kids
+          if(playerBottomAllowance > obsTopY*0.5){
             gameOver(); return;
           }
         }
