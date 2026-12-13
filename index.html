@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Chạy Né Webcam</title>
-<meta name="claude:search" content="Game chạy vô tận HD điều khiển bằng webcam: chọn nhân vật thú cưng (thỏ, gấu, mèo, cáo, khủng long), nghiêng người trái/phải để đổi làn, nhảy lên để né chướng ngại vật thấp. Màn hình phủ kín toàn màn hình, nét ở mọi độ phân giải kể cả khi chiếu lên TV. Giống trò chơi 'Subway Surfers' nhưng điều khiển bằng cử động cơ thể qua camera thay vì vuốt màn hình hay bàn phím. Có nút dự phòng điều khiển bằng phím mũi tên hoặc chạm màn hình nếu không dùng camera.">
+<meta name="claude:search" content="Game nhảy né chướng ngại vật kiểu Dino/Mario đơn giản cho trẻ nhỏ, điều khiển bằng webcam (chỉ cần nhảy lên tại chỗ), bàn phím (phím cách) hoặc chạm màn hình. Chọn một trong 5 nhân vật thú cưng gốc (thỏ, gấu, mèo, cáo, khủng long). Đồ hoạ nhiều màu, trời xanh có mây và mặt trời, đồi núi, cỏ, chướng ngại vật dễ thương (đá, bụi cây, nấm) có mặt cười. Game chạy toàn màn hình độ phân giải cao, phù hợp chiếu lên TV.">
 <style>
   :root{
-    --bg1:#0f1b2d; --bg2:#1a2f4a; --accent:#ffd166; --accent2:#06d6a0; --danger:#ef476f;
-    --panel:rgba(255,255,255,0.08); --text:#eef3f8; --muted:#9fb3c8;
+    --accent:#ffd166; --accent2:#06d6a0; --danger:#ef476f;
+    --panel:rgba(255,255,255,0.12); --text:#2b3a4a; --text-light:#eef3f8; --muted:#5b6b7a;
   }
   *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;height:100%;background:#0b1522;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;}
+  html,body{margin:0;padding:0;height:100%;background:#8fd3ff;color:var(--text-light);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -20,11 +20,9 @@
 <section id="stage-wrap">
 <style>
   #stage-wrap{position:fixed;inset:0;}
-  #gameCanvas{display:block;width:100vw;height:100vh;background:#13233a;touch-action:none;}
+  #gameCanvas{display:block;width:100vw;height:100vh;touch-action:manipulation;}
   #hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 20px) 0 calc(env(safe-area-inset-left) + 20px);pointer-events:none;z-index:5;}
-  #hud .pill{background:var(--panel);backdrop-filter:blur(6px);padding:6px 14px;border-radius:999px;font-weight:700;font-size:15px;letter-spacing:.3px;}
-  #scorePill{color:var(--accent);}
-  #bestPill{color:var(--muted);font-size:13px;}
+  #hud .pill{background:rgba(20,30,45,0.35);backdrop-filter:blur(6px);padding:6px 14px;border-radius:999px;font-weight:800;font-size:15px;letter-spacing:.3px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3);}
 </style>
 <div id="hud">
   <div class="pill" id="scorePill">Điểm: 0</div>
@@ -35,9 +33,9 @@
 
 <section id="camPanel">
 <style>
-  #camPanel{position:fixed;left:calc(env(safe-area-inset-left) + 14px);bottom:calc(env(safe-area-inset-bottom) + 14px);width:150px;z-index:6;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5);background:#000;}
+  #camPanel{position:fixed;left:calc(env(safe-area-inset-left) + 14px);bottom:calc(env(safe-area-inset-bottom) + 14px);width:130px;z-index:6;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5);background:#000;}
   #camPanel.hidden{display:none;}
-  #camWrap{position:relative;width:150px;height:112px;}
+  #camWrap{position:relative;width:130px;height:97px;}
   #camVideo{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block;}
   #camOverlay{position:absolute;inset:0;}
   #camLabel{position:absolute;bottom:2px;left:6px;font-size:10px;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;}
@@ -45,7 +43,7 @@
 </style>
 <div id="camWrap">
   <video id="camVideo" autoplay muted playsinline></video>
-  <canvas id="camOverlay" width="150" height="112"></canvas>
+  <canvas id="camOverlay" width="130" height="97"></canvas>
   <div id="camLabel">camera</div>
   <button id="camToggle" title="Ẩn/hiện">–</button>
 </div>
@@ -53,35 +51,34 @@
 
 <section id="startOverlay">
 <style>
-  #startOverlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(10,16,26,.94);backdrop-filter:blur(4px);padding:20px;overflow-y:auto;}
+  #startOverlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(20,30,50,.9),rgba(10,16,30,.94));backdrop-filter:blur(4px);padding:20px;overflow-y:auto;}
   #startOverlay.hidden{display:none;}
-  #startCard{max-width:460px;width:100%;background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:26px 22px;text-align:center;margin:auto;}
-  #startCard h1{margin:0 0 4px;font-size:22px;}
-  #startCard h3{margin:16px 0 8px;font-size:14px;color:var(--muted);font-weight:700;text-align:left;}
-  #startCard p{color:var(--muted);font-size:13px;line-height:1.5;margin:8px 0;}
-  #startCard .rule{display:flex;align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.05);border-radius:12px;padding:9px 12px;margin:6px 0;font-size:12.5px;}
-  #startCard .rule b{font-size:17px;min-width:24px;text-align:center;}
+  #startCard{max-width:440px;width:100%;background:var(--panel);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:26px 22px;text-align:center;margin:auto;color:var(--text-light);}
+  #startCard h1{margin:0 0 4px;font-size:23px;}
+  #startCard h3{margin:16px 0 8px;font-size:13px;color:#c7d6e4;font-weight:800;text-align:left;letter-spacing:.5px;}
+  #startCard p{color:#c7d6e4;font-size:13px;line-height:1.5;margin:8px 0;}
+  #startCard .rule{display:flex;align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.08);border-radius:12px;padding:9px 12px;margin:6px 0;font-size:12.5px;}
+  #startCard .rule b{font-size:18px;min-width:24px;text-align:center;}
   #charGrid{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch;}
-  .charBtn{flex:0 0 auto;background:rgba(255,255,255,.05);border:2px solid transparent;border-radius:14px;padding:6px 6px 8px;cursor:pointer;width:76px;}
-  .charBtn.selected{border-color:var(--accent2);background:rgba(6,214,160,.14);}
+  .charBtn{flex:0 0 auto;background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:14px;padding:6px 6px 8px;cursor:pointer;width:72px;}
+  .charBtn.selected{border-color:var(--accent2);background:rgba(6,214,160,.2);}
   .charBtn canvas{display:block;margin:0 auto;}
-  .charBtn span{display:block;font-size:10.5px;color:var(--text);margin-top:2px;font-weight:600;}
+  .charBtn span{display:block;font-size:10px;color:var(--text-light);margin-top:2px;font-weight:700;}
   #btnRow{display:flex;gap:10px;margin-top:16px;}
   .bigBtn{flex:1;border:none;border-radius:14px;padding:14px 10px;font-weight:800;font-size:15px;cursor:pointer;transition:transform .1s;}
   .bigBtn:active{transform:scale(.96);}
   #btnCam{background:var(--accent2);color:#06281f;}
-  #btnKeys{background:rgba(255,255,255,.12);color:var(--text);}
-  #camStatus{margin-top:10px;font-size:12px;color:var(--muted);min-height:16px;}
+  #btnKeys{background:rgba(255,255,255,.16);color:var(--text-light);}
+  #camStatus{margin-top:10px;font-size:12px;color:#c7d6e4;min-height:16px;}
 </style>
 <div id="startCard">
   <h1>🏃 Chạy Né Webcam</h1>
-  <p>Đứng cách màn hình ~1.5–2m, để camera thấy rõ cả người.</p>
+  <p>Đứng cách màn hình ~1.5–2m để camera thấy rõ cả người.</p>
   <h3>CHỌN NHÂN VẬT</h3>
   <div id="charGrid"></div>
   <h3 style="margin-top:14px;">CÁCH CHƠI</h3>
-  <div class="rule"><b>⬅️➡️</b> Nghiêng người sang trái / phải để đổi làn, né chướng ngại vật cao</div>
-  <div class="rule"><b>⬆️</b> Nhảy lên tại chỗ để nhảy qua chướng ngại vật thấp</div>
-  <div class="rule"><b>🏃</b> Chạy / giậm chân tại chỗ để chạy nhanh hơn</div>
+  <div class="rule"><b>⬆️</b> Nhảy lên tại chỗ (hoặc chạm màn hình / phím cách) để nhảy qua chướng ngại vật</div>
+  <div class="rule"><b>🎯</b> Chỉ cần canh đúng lúc nhảy — càng lâu càng khó dần</div>
   <div id="btnRow">
     <button class="bigBtn" id="btnCam">Bật camera, chơi!</button>
     <button class="bigBtn" id="btnKeys">Dùng phím / chạm</button>
@@ -92,41 +89,27 @@
 
 <section id="gameOverOverlay">
 <style>
-  #gameOverOverlay{position:fixed;inset:0;z-index:21;display:none;align-items:center;justify-content:center;background:rgba(10,16,26,.88);backdrop-filter:blur(4px);}
+  #gameOverOverlay{position:fixed;inset:0;z-index:21;display:none;align-items:center;justify-content:center;background:rgba(10,16,26,.82);backdrop-filter:blur(4px);}
   #gameOverOverlay.show{display:flex;}
-  #goCard{background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:28px 30px;text-align:center;min-width:260px;}
-  #goCard h2{margin:0 0 4px;font-size:22px;color:var(--danger);}
-  #goScore{font-size:34px;font-weight:800;margin:10px 0;color:var(--accent);}
-  #goBest{color:var(--muted);font-size:13px;margin-bottom:18px;}
+  #goCard{background:var(--panel);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:28px 30px;text-align:center;min-width:260px;color:var(--text-light);}
+  #goCard h2{margin:0 0 4px;font-size:22px;color:#ffb3c6;}
+  #goScore{font-size:36px;font-weight:800;margin:10px 0;color:var(--accent);}
+  #goBest{color:#c7d6e4;font-size:13px;margin-bottom:18px;}
   #btnRetry{background:var(--accent2);color:#06281f;border:none;border-radius:14px;padding:12px 26px;font-weight:800;font-size:15px;cursor:pointer;}
 </style>
 <div id="goCard">
-  <h2>Va chạm rồi!</h2>
+  <h2>Chạm rồi! 💥</h2>
   <div id="goScore">0</div>
   <div id="goBest">Kỷ lục: 0</div>
   <button id="btnRetry">Chơi lại</button>
 </div>
 </section>
 
-<section id="touchControls">
-<style>
-  #touchControls{position:fixed;inset:0;z-index:4;display:none;}
-  #touchControls.active{display:block;}
-  #touchControls .zone{position:absolute;top:0;bottom:0;width:33.33%;}
-  #tcLeft{left:0;}
-  #tcMid{left:33.33%;}
-  #tcRight{right:0;}
-</style>
-<div class="zone" id="tcLeft"></div>
-<div class="zone" id="tcMid"></div>
-<div class="zone" id="tcRight"></div>
-</section>
-
 <script>
 (function(){
   "use strict";
 
-  // ---------- Characters (original designs, not based on any existing IP) ----------
+  // ---------- Characters (original designs) ----------
   var CHARACTERS = [
     {id:'bunny', name:'Thỏ Hồng', body:'#ff8fab', head:'#ffc4d6', ear:'long'},
     {id:'bear',  name:'Gấu Nâu',  body:'#8a5a3b', head:'#b9835c', ear:'round'},
@@ -136,39 +119,71 @@
   ];
   var selectedChar = CHARACTERS[0];
 
-  function drawCharacter(c, x, y, scale, data){
+  // draws character standing at (0,0)=feet, facing right, running/jumping pose via legPhase (0..1) and squash
+  function drawCharacter(c, x, y, scale, data, legPhase, squash){
     c.save();
     c.translate(x,y);
-    c.scale(scale,scale);
-    c.fillStyle = data.head;
-    if(data.ear==='long'){
-      c.beginPath(); c.ellipse(-10,-100,7,24,-0.12,0,Math.PI*2); c.fill();
-      c.beginPath(); c.ellipse(10,-100,7,24,0.12,0,Math.PI*2); c.fill();
-    } else if(data.ear==='round'){
-      c.beginPath(); c.arc(-17,-87,9,0,Math.PI*2); c.fill();
-      c.beginPath(); c.arc(17,-87,9,0,Math.PI*2); c.fill();
-    } else if(data.ear==='triangle'){
-      c.beginPath(); c.moveTo(-21,-78); c.lineTo(-11,-99); c.lineTo(-3,-77); c.closePath(); c.fill();
-      c.beginPath(); c.moveTo(21,-78); c.lineTo(11,-99); c.lineTo(3,-77); c.closePath(); c.fill();
-    } else if(data.ear==='horn'){
-      c.beginPath(); c.moveTo(0,-98); c.lineTo(-9,-78); c.lineTo(9,-78); c.closePath(); c.fill();
+    c.scale(scale*(squash?1.12:1), scale*(squash?0.88:1));
+
+    // legs
+    c.fillStyle = shade(data.body,-18);
+    var legSwing = Math.sin(legPhase*Math.PI*2)*9;
+    c.fillRect(-13, -22, 9, 22 - legSwing*0.4);
+    c.fillRect(4, -22, 9, 22 + legSwing*0.4);
+
+    // tail for fox/cat/bunny tail dot, dino none
+    if(data.ear==='triangle'){
+      c.fillStyle = data.body;
+      c.beginPath(); c.ellipse(17,-40,9,6,0.6,0,Math.PI*2); c.fill();
     }
-    // head
-    c.beginPath(); c.arc(0,-70,20,0,Math.PI*2); c.fill();
-    // cheeks
-    c.fillStyle='rgba(255,255,255,0.35)';
-    c.beginPath(); c.arc(-11,-65,4,0,Math.PI*2); c.fill();
-    c.beginPath(); c.arc(11,-65,4,0,Math.PI*2); c.fill();
-    // eyes
-    c.fillStyle='#2b2b2b';
-    c.beginPath(); c.arc(-7,-72,2.4,0,Math.PI*2); c.fill();
-    c.beginPath(); c.arc(7,-72,2.4,0,Math.PI*2); c.fill();
-    // nose
-    c.beginPath(); c.arc(0,-66,2,0,Math.PI*2); c.fill();
+
     // body
     c.fillStyle = data.body;
-    c.fillRect(-16,-50,32,46);
+    roundRect(c, -16, -58, 32, 40, 10); c.fill();
+
+    // ears
+    c.fillStyle = data.head;
+    if(data.ear==='long'){
+      c.beginPath(); c.ellipse(-9,-88,6.5,22,-0.15,0,Math.PI*2); c.fill();
+      c.beginPath(); c.ellipse(7,-88,6.5,22,0.1,0,Math.PI*2); c.fill();
+    } else if(data.ear==='round'){
+      c.beginPath(); c.arc(-14,-76,8,0,Math.PI*2); c.fill();
+      c.beginPath(); c.arc(12,-76,8,0,Math.PI*2); c.fill();
+    } else if(data.ear==='triangle'){
+      c.beginPath(); c.moveTo(-18,-68); c.lineTo(-9,-88); c.lineTo(-2,-67); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(16,-68); c.lineTo(9,-88); c.lineTo(2,-67); c.closePath(); c.fill();
+    } else if(data.ear==='horn'){
+      c.beginPath(); c.moveTo(-2,-87); c.lineTo(-9,-69); c.lineTo(6,-69); c.closePath(); c.fill();
+    }
+
+    // head
+    c.beginPath(); c.arc(-2,-60,18,0,Math.PI*2); c.fill();
+    c.fillStyle='rgba(255,255,255,0.4)';
+    c.beginPath(); c.arc(-11,-56,3.4,0,Math.PI*2); c.fill();
+    c.beginPath(); c.arc(7,-56,3.4,0,Math.PI*2); c.fill();
+    c.fillStyle='#2b2b2b';
+    c.beginPath(); c.arc(4,-62,2.3,0,Math.PI*2); c.fill();
+    c.beginPath(); c.arc(-8,-62,2.3,0,Math.PI*2); c.fill();
+    c.beginPath(); c.arc(10,-57,1.8,0,Math.PI*2); c.fill();
+
     c.restore();
+  }
+
+  function shade(hex, pct){
+    var n = parseInt(hex.slice(1),16);
+    var r = Math.max(0,Math.min(255,(n>>16)+pct));
+    var g = Math.max(0,Math.min(255,((n>>8)&0xff)+pct));
+    var b = Math.max(0,Math.min(255,(n&0xff)+pct));
+    return 'rgb('+r+','+g+','+b+')';
+  }
+  function roundRect(c,x,y,w,h,r){
+    c.beginPath();
+    c.moveTo(x+r,y);
+    c.arcTo(x+w,y,x+w,y+h,r);
+    c.arcTo(x+w,y+h,x,y+h,r);
+    c.arcTo(x,y+h,x,y,r);
+    c.arcTo(x,y,x+w,y,r);
+    c.closePath();
   }
 
   function buildCharGrid(){
@@ -179,9 +194,9 @@
       btn.className = 'charBtn' + (ch===selectedChar ? ' selected' : '');
       btn.type = 'button';
       var cv = document.createElement('canvas');
-      cv.width = 64; cv.height = 78;
+      cv.width = 62; cv.height = 76;
       var cctx = cv.getContext('2d');
-      drawCharacter(cctx, 32, 76, 0.52, ch);
+      drawCharacter(cctx, 34, 72, 0.5, ch, 0.25, false);
       var label = document.createElement('span');
       label.textContent = ch.name;
       btn.appendChild(cv);
@@ -196,30 +211,26 @@
   }
   buildCharGrid();
 
-  // ---------- Canvas / game setup (HD, fills whole screen, crisp on any display incl. TV) ----------
+  // ---------- Canvas setup (HD, fills screen) ----------
   var canvas = document.getElementById('gameCanvas');
   var ctx = canvas.getContext('2d');
-  var W = 480, H = 720;
-  var LANES = 3;
-  var laneX = [W*0.22, W*0.5, W*0.78];
-  var groundY = H*0.82;
+  var W = 480, H = 720, DPR = 1;
+  var groundY, PLAYER_X;
 
   function resizeCanvas(){
-    var dpr = Math.min(window.devicePixelRatio || 1, 3);
-    var cssW = window.innerWidth;
-    var cssH = window.innerHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    var cssW = window.innerWidth, cssH = window.innerHeight;
     canvas.style.width = cssW + 'px';
     canvas.style.height = cssH + 'px';
-    W = Math.round(cssW * dpr);
-    H = Math.round(cssH * dpr);
-    canvas.width = W;
-    canvas.height = H;
-    laneX = [W*0.22, W*0.5, W*0.78];
-    groundY = H*0.82;
+    W = Math.round(cssW*dpr); H = Math.round(cssH*dpr); DPR = dpr;
+    canvas.width = W; canvas.height = H;
+    groundY = H*0.78;
+    PLAYER_X = W*0.24;
+    buildScenery();
     draw();
   }
   window.addEventListener('resize', resizeCanvas);
-  window.addEventListener('orientationchange', function(){ setTimeout(resizeCanvas, 200); });
+  window.addEventListener('orientationchange', function(){ setTimeout(resizeCanvas,200); });
 
   var scorePill = document.getElementById('scorePill');
   var bestPill = document.getElementById('bestPill');
@@ -229,166 +240,215 @@
   var goBest = document.getElementById('goBest');
   var camStatus = document.getElementById('camStatus');
   var camPanel = document.getElementById('camPanel');
-  var touchControls = document.getElementById('touchControls');
 
   var BEST_KEY = 'webcamRunnerBest';
   var best = 0;
   try{ best = parseInt(localStorage.getItem(BEST_KEY)||'0',10)||0; }catch(e){ best = 0; }
   bestPill.textContent = 'Kỷ lục: '+best;
 
+  // ---------- Scenery (clouds & hills) ----------
+  var clouds = [], hills = [];
+  function buildScenery(){
+    clouds = []; hills = [];
+    for(var i=0;i<6;i++){
+      clouds.push({x:Math.random()*W, y:H*0.08+Math.random()*H*0.22, s:0.6+Math.random()*0.9, speed:0.15+Math.random()*0.15});
+    }
+    for(var j=0;j<4;j++){
+      hills.push({x:j*(W*0.45), w:W*0.5+Math.random()*W*0.2, h:H*0.12+Math.random()*H*0.08});
+    }
+  }
+
+  // ---------- Obstacle shapes: rock / bush / mushroom, all cute with faces ----------
+  var OBS_TYPES = ['rock','bush','mushroom'];
+  function drawObstacle(c, type, w, h){
+    c.save();
+    if(type==='rock'){
+      c.fillStyle='#8d99ae';
+      roundRect(c,-w/2,-h,w,h,h*0.3); c.fill();
+      c.fillStyle='rgba(255,255,255,0.25)';
+      roundRect(c,-w/2+w*0.12,-h+h*0.1,w*0.3,h*0.25,6); c.fill();
+      c.fillStyle='#2b2b2b';
+      c.beginPath(); c.arc(-w*0.14,-h*0.55,h*0.055,0,Math.PI*2); c.fill();
+      c.beginPath(); c.arc(w*0.14,-h*0.55,h*0.055,0,Math.PI*2); c.fill();
+    } else if(type==='bush'){
+      c.fillStyle='#4caf63';
+      c.beginPath(); c.arc(-w*0.26,-h*0.42,h*0.42,0,Math.PI*2); c.fill();
+      c.beginPath(); c.arc(w*0.26,-h*0.42,h*0.42,0,Math.PI*2); c.fill();
+      c.beginPath(); c.arc(0,-h*0.62,h*0.5,0,Math.PI*2); c.fill();
+      c.fillStyle='#2b2b2b';
+      c.beginPath(); c.arc(-w*0.12,-h*0.6,h*0.05,0,Math.PI*2); c.fill();
+      c.beginPath(); c.arc(w*0.12,-h*0.6,h*0.05,0,Math.PI*2); c.fill();
+    } else {
+      c.fillStyle='#d9a066';
+      c.fillRect(-w*0.12,-h*0.42,w*0.24,h*0.42);
+      c.fillStyle='#ef476f';
+      c.beginPath(); c.ellipse(0,-h*0.42,w*0.5,h*0.3,0,Math.PI,0); c.fill();
+      c.fillStyle='rgba(255,255,255,0.85)';
+      [[-w*0.22,-h*0.5],[w*0.05,-h*0.56],[w*0.2,-h*0.46]].forEach(function(p){
+        c.beginPath(); c.arc(p[0],p[1],w*0.06,0,Math.PI*2); c.fill();
+      });
+      c.fillStyle='#2b2b2b';
+      c.beginPath(); c.arc(-w*0.06,-h*0.2,h*0.04,0,Math.PI*2); c.fill();
+      c.beginPath(); c.arc(w*0.06,-h*0.2,h*0.04,0,Math.PI*2); c.fill();
+    }
+    c.restore();
+  }
+
+  // ---------- Game state (single lane, jump-only) ----------
+  var GROUND_SPEED_BASE = 3.0;
   var state = {
     running:false,
-    lane:1,
-    targetLane:1,
-    playerY:0,
-    vy:0,
-    onGround:true,
-    speed:3.2,
+    playerY:0, vy:0, onGround:true,
+    speed:GROUND_SPEED_BASE,
     distance:0,
     obstacles:[],
-    spawnTimer:0,
-    frame:0
+    spawnDist:0,
+    frame:0,
+    squashT:0
   };
 
   function resetGame(){
-    state.lane=1; state.targetLane=1; state.playerY=0; state.vy=0; state.onGround=true;
-    state.speed=3.2; state.distance=0; state.obstacles=[]; state.spawnTimer=90; state.frame=0;
+    state.playerY=0; state.vy=0; state.onGround=true;
+    state.speed=GROUND_SPEED_BASE; state.distance=0; state.obstacles=[];
+    state.spawnDist = 420; state.frame=0; state.squashT=0;
   }
 
   function jump(){
     if(state.onGround){
-      state.vy = -15.5;
+      state.vy = -16.5;
       state.onGround = false;
+      state.squashT = 6;
     }
   }
-  function moveLane(dir){
-    state.targetLane = Math.max(0, Math.min(LANES-1, state.targetLane+dir));
-  }
 
-  // Obstacle types: 'low' (must jump), 'high' (must switch lane - hangs from top)
-  var SPAWN_Z = 1700;
   function spawnObstacle(){
-    var lane = Math.floor(Math.random()*LANES);
-    var type = Math.random() < 0.5 ? 'low' : 'high';
-    state.obstacles.push({lane:lane, type:type, z:SPAWN_Z, passed:false});
+    var type = OBS_TYPES[Math.floor(Math.random()*OBS_TYPES.length)];
+    var h = (type==='bush') ? 46+Math.random()*10 : (type==='rock' ? 50+Math.random()*16 : 58+Math.random()*10);
+    var w = (type==='bush') ? 60 : (type==='rock'? 54 : 40);
+    state.obstacles.push({x:W+60, type:type, w:w, h:h, passed:false});
   }
 
   function update(){
     state.frame++;
     state.distance += state.speed;
-    state.speed = Math.min(8, 3.2 + state.distance/9000);
+    state.speed = Math.min(7.2, GROUND_SPEED_BASE + state.distance/11000);
 
-    // lane easing
-    state.lane += (state.targetLane - state.lane) * 0.25;
-
-    // gravity
     if(!state.onGround){
-      state.vy += 0.9;
+      state.vy += 0.85;
       state.playerY += state.vy;
-      if(state.playerY >= 0){
-        state.playerY = 0; state.vy = 0; state.onGround = true;
-      }
+      if(state.playerY >= 0){ state.playerY = 0; state.vy = 0; state.onGround = true; }
     }
+    if(state.squashT>0) state.squashT--;
 
-    // spawn
-    state.spawnTimer -= state.speed;
-    if(state.spawnTimer <= 0){
+    state.spawnDist -= state.speed;
+    if(state.spawnDist <= 0){
       spawnObstacle();
-      state.spawnTimer = 150 + Math.random()*60;
+      state.spawnDist = 230 + Math.random()*110;
     }
 
-    // move obstacles
+    var scaleFactor = W/480;
     for(var i=state.obstacles.length-1;i>=0;i--){
       var o = state.obstacles[i];
-      o.z -= state.speed*2.2;
-      if(o.z < -50){ state.obstacles.splice(i,1); continue; }
-      if(!o.passed && o.z < 100 && o.z > 0){
-        var laneDist = Math.abs(o.lane - state.lane);
-        if(laneDist < 0.5){
-          if(o.type==='low' && state.playerY > -40){
-            gameOver(); return;
-          }
-          if(o.type==='high' && state.playerY > -90){
+      o.x -= state.speed*2.1*scaleFactor;
+      if(o.x < -80){ state.obstacles.splice(i,1); continue; }
+      if(!o.passed){
+        var dx = Math.abs(o.x - PLAYER_X);
+        if(dx < (o.w*0.5*scaleFactor*0.55 + 16*scaleFactor)){
+          var obsTopY = -o.h*scaleFactor;
+          var playerBottomAllowance = state.playerY + ( -8*scaleFactor ); // small forgiveness
+          if(playerBottomAllowance > obsTopY*0.78){
             gameOver(); return;
           }
         }
+        if(o.x < PLAYER_X) o.passed = true;
       }
-      if(o.z < 10) o.passed = true;
     }
 
     scorePill.textContent = 'Điểm: '+Math.floor(state.distance/10);
   }
 
-  function projectScale(z){ return Math.max(0.3, 1 - z/SPAWN_Z); }
-
   function draw(){
-    ctx.clearRect(0,0,W,H);
+    // sky
     var g = ctx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,'#1c3350'); g.addColorStop(1,'#0e1a2b');
+    g.addColorStop(0,'#5ec6ff'); g.addColorStop(0.65,'#bfe8ff'); g.addColorStop(1,'#eaf7ff');
     ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
 
+    // sun
     ctx.save();
-    ctx.translate(W/2, groundY);
-    ctx.fillStyle = '#223a56';
-    ctx.beginPath();
-    ctx.moveTo(-W*0.5, 0); ctx.lineTo(W*0.5,0); ctx.lineTo(W*0.14, -(H*0.6)); ctx.lineTo(-W*0.14, -(H*0.6));
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=2;
-    for(var li=-1; li<=1; li++){
-      ctx.beginPath();
-      ctx.moveTo(li*W*0.17, 0);
-      ctx.lineTo(li*W*0.047, -(H*0.6));
-      ctx.stroke();
-    }
-    var dashOffset = (state.frame*state.speed*0.6)%80;
-    ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=3;
-    for(var d=-1; d<10; d++){
-      var yy = -(d*80 - dashOffset);
-      if(yy>0||yy< -(H*0.6)) continue;
-      var sc = 1 - (-yy)/(H*0.6);
-      ctx.beginPath();
-      ctx.moveTo(-6*sc, yy); ctx.lineTo(6*sc, yy);
-      ctx.stroke();
-    }
+    ctx.fillStyle='rgba(255,236,163,0.9)';
+    ctx.shadowColor='rgba(255,236,163,0.8)'; ctx.shadowBlur=40;
+    ctx.beginPath(); ctx.arc(W*0.82,H*0.16,H*0.07,0,Math.PI*2); ctx.fill();
     ctx.restore();
 
-    var sorted = state.obstacles.slice().sort(function(a,b){return b.z-a.z;});
-    for(var i=0;i<sorted.length;i++){
-      var o = sorted[i];
-      var sc = projectScale(o.z);
-      var ox = W/2 + (laneX[o.lane]-W/2)*sc;
-      var oy = groundY - (H*0.6)*(o.z/SPAWN_Z);
-      ctx.save();
-      ctx.translate(ox, oy);
-      if(o.type==='low'){
-        ctx.fillStyle = '#ff3b6b';
-        ctx.shadowColor='rgba(255,59,107,0.65)'; ctx.shadowBlur=18*sc;
-        var bw=96*sc, bh=48*sc;
-        ctx.fillRect(-bw/2, -bh, bw, bh);
-        ctx.shadowBlur=0;
-        ctx.strokeStyle='#fff'; ctx.lineWidth=Math.max(1,3*sc);
-        ctx.strokeRect(-bw/2, -bh, bw, bh);
-        ctx.fillStyle='rgba(255,255,255,0.35)';
-        ctx.fillRect(-bw/2, -bh, bw, 8*sc);
-      } else {
-        ctx.fillStyle = '#ffd166';
-        ctx.shadowColor='rgba(255,209,102,0.65)'; ctx.shadowBlur=18*sc;
-        var bw2=100*sc, bh2=36*sc;
-        ctx.fillRect(-bw2/2, -150*sc, bw2, bh2);
-        ctx.shadowBlur=0;
-        ctx.strokeStyle='#fff'; ctx.lineWidth=Math.max(1,3*sc);
-        ctx.strokeRect(-bw2/2, -150*sc, bw2, bh2);
-      }
-      ctx.restore();
+    // clouds (parallax)
+    ctx.fillStyle='rgba(255,255,255,0.9)';
+    clouds.forEach(function(cl){
+      cl.x -= cl.speed*(state.running?1:0.3);
+      if(cl.x < -80) cl.x = W+80;
+      drawCloud(ctx, cl.x, cl.y, cl.s*(W/480));
+    });
+
+    // hills (parallax, slower than ground)
+    ctx.fillStyle='#8fd3a6';
+    hills.forEach(function(h){
+      h.x -= state.speed*0.5*(W/480);
+      if(h.x < -h.w) h.x += hills.length*(W*0.45);
+      ctx.beginPath();
+      ctx.moveTo(h.x, groundY);
+      ctx.quadraticCurveTo(h.x+h.w*0.5, groundY-h.h, h.x+h.w, groundY);
+      ctx.closePath(); ctx.fill();
+    });
+
+    // ground
+    ctx.fillStyle='#caa06b';
+    ctx.fillRect(0, groundY, W, H-groundY);
+    ctx.fillStyle='#b9925d';
+    ctx.fillRect(0, groundY, W, H*0.018);
+    // grass tufts scrolling
+    ctx.strokeStyle='#4caf63'; ctx.lineWidth=Math.max(2,3*(W/480));
+    var tuftSpace = 46*(W/480);
+    var offset = (state.distance*2.1*(W/480)) % tuftSpace;
+    for(var gx=-tuftSpace; gx<W+tuftSpace; gx+=tuftSpace){
+      var tx = gx - offset;
+      ctx.beginPath();
+      ctx.moveTo(tx, groundY); ctx.lineTo(tx-5*(W/480), groundY-12*(W/480));
+      ctx.moveTo(tx, groundY); ctx.lineTo(tx+5*(W/480), groundY-12*(W/480));
+      ctx.moveTo(tx, groundY); ctx.lineTo(tx, groundY-15*(W/480));
+      ctx.stroke();
     }
 
+    var scaleFactor = W/480;
+
+    // obstacles
+    state.obstacles.forEach(function(o){
+      ctx.save();
+      ctx.translate(o.x, groundY);
+      ctx.scale(scaleFactor, scaleFactor);
+      drawObstacle(ctx, o.type, o.w, o.h);
+      ctx.restore();
+    });
+
+    // player shadow
+    var py = groundY + state.playerY*scaleFactor;
+    var shadowScale = Math.max(0.4, 1 - Math.abs(state.playerY)/220);
+    ctx.fillStyle='rgba(0,0,0,0.25)';
+    ctx.beginPath(); ctx.ellipse(PLAYER_X, groundY+2, 20*scaleFactor*shadowScale, 6*scaleFactor*shadowScale, 0,0,Math.PI*2); ctx.fill();
+
     // player
-    var curX = W/2 + (laneX[0] + (laneX[2]-laneX[0]) * (state.lane/2) - W/2);
-    var py = groundY + state.playerY;
-    var bob = state.onGround ? Math.sin(state.frame*0.3)*4 : 0;
-    ctx.fillStyle='rgba(0,0,0,0.35)';
-    ctx.beginPath(); ctx.ellipse(curX, py+6, 26, 7, 0,0,Math.PI*2); ctx.fill();
-    drawCharacter(ctx, curX, py+bob, 1, selectedChar);
+    var legPhase = state.onGround ? (state.frame*0.12)%1 : 0.5;
+    drawCharacter(ctx, PLAYER_X, py, scaleFactor, selectedChar, legPhase, state.squashT>0);
+  }
+
+  function drawCloud(c,x,y,s){
+    c.save(); c.translate(x,y); c.scale(s,s);
+    c.beginPath();
+    c.arc(0,0,16,0,Math.PI*2);
+    c.arc(16,-6,13,0,Math.PI*2);
+    c.arc(-16,-4,12,0,Math.PI*2);
+    c.arc(8,6,14,0,Math.PI*2);
+    c.arc(-8,6,12,0,Math.PI*2);
+    c.fill();
+    c.restore();
   }
 
   var loopHandle=null;
@@ -420,31 +480,18 @@
     loop();
   }
 
-  document.getElementById('btnRetry').addEventListener('click', function(){
-    startGame();
-  });
+  document.getElementById('btnRetry').addEventListener('click', function(){ startGame(); });
 
-  // ---------- Keyboard fallback ----------
+  // ---------- Jump-only controls: keyboard, tap anywhere, click ----------
   window.addEventListener('keydown', function(e){
     if(!state.running) return;
-    if(e.key==='ArrowLeft'){ moveLane(-1); }
-    else if(e.key==='ArrowRight'){ moveLane(1); }
-    else if(e.key==='ArrowUp'||e.key===' '){ jump(); }
+    if(e.key==='ArrowUp'||e.key===' '||e.code==='Space'){ e.preventDefault(); jump(); }
+  });
+  canvas.addEventListener('pointerdown', function(e){
+    if(state.running){ jump(); }
   });
 
-  // ---------- Touch fallback ----------
-  document.getElementById('tcLeft').addEventListener('touchstart', function(e){ e.preventDefault(); moveLane(-1); }, {passive:false});
-  document.getElementById('tcRight').addEventListener('touchstart', function(e){ e.preventDefault(); moveLane(1); }, {passive:false});
-  document.getElementById('tcMid').addEventListener('touchstart', function(e){ e.preventDefault(); jump(); }, {passive:false});
-  document.getElementById('tcLeft').addEventListener('click', function(){ moveLane(-1); });
-  document.getElementById('tcRight').addEventListener('click', function(){ moveLane(1); });
-  document.getElementById('tcMid').addEventListener('click', function(){ jump(); });
-
-  function enableTouchControls(){
-    touchControls.classList.add('active');
-  }
-
-  // ---------- Webcam motion control ----------
+  // ---------- Webcam: jump-only motion detection ----------
   var camVideo = document.getElementById('camVideo');
   var camOverlay = document.getElementById('camOverlay');
   var camCtx = camOverlay.getContext('2d');
@@ -452,13 +499,10 @@
   procCanvas.width = 64; procCanvas.height = 48;
   var procCtx = procCanvas.getContext('2d', {willReadFrequently:true});
   var prevFrame = null;
-  var camStream = null;
   var camActive = false;
-
-  var motionSmoothed = {left:0, center:0, right:0, top:0, bottom:0, total:0};
+  var motionTotalSmoothed = 0, motionTopSmoothed = 0;
   var lastJumpTime = 0;
-  var lastLaneChange = 0;
-  var runPaceWindow = [];
+  var paceWindow = [];
 
   function analyzeFrame(){
     if(!camActive) return;
@@ -468,91 +512,56 @@
     var w = procCanvas.width, h = procCanvas.height;
 
     if(prevFrame){
-      var sums = {left:0,center:0,right:0,top:0,bottom:0,total:0};
-      var thirdW = w/3;
+      var total=0, top=0;
       var halfH = h/2;
-      for(var y=0; y<h; y++){
-        for(var x=0; x<w; x++){
-          var idx = (y*w+x)*4;
-          var diff = Math.abs(data[idx]-prevFrame[idx]) + Math.abs(data[idx+1]-prevFrame[idx+1]) + Math.abs(data[idx+2]-prevFrame[idx+2]);
-          if(diff > 45){
-            sums.total++;
-            if(x<thirdW) sums.left++; else if(x<thirdW*2) sums.center++; else sums.right++;
-            if(y<halfH) sums.top++; else sums.bottom++;
-          }
+      for(var y=0;y<h;y++){
+        for(var x=0;x<w;x++){
+          var idx=(y*w+x)*4;
+          var diff = Math.abs(data[idx]-prevFrame[idx])+Math.abs(data[idx+1]-prevFrame[idx+1])+Math.abs(data[idx+2]-prevFrame[idx+2]);
+          if(diff>45){ total++; if(y<halfH) top++; }
         }
       }
-      var k = 0.35;
-      motionSmoothed.left = motionSmoothed.left*(1-k) + sums.left*k;
-      motionSmoothed.center = motionSmoothed.center*(1-k) + sums.center*k;
-      motionSmoothed.right = motionSmoothed.right*(1-k) + sums.right*k;
-      motionSmoothed.top = motionSmoothed.top*(1-k) + sums.top*k;
-      motionSmoothed.bottom = motionSmoothed.bottom*(1-k) + sums.bottom*k;
-      motionSmoothed.total = motionSmoothed.total*(1-k) + sums.total*k;
+      var k=0.35;
+      motionTotalSmoothed = motionTotalSmoothed*(1-k) + total*k;
+      motionTopSmoothed = motionTopSmoothed*(1-k) + top*k;
 
-      camCtx.clearRect(0,0,150,112);
-      var bw = 150/3;
-      function bandColor(v){ var alpha = Math.min(0.75, v/120); return 'rgba(255,209,102,'+alpha+')'; }
-      camCtx.fillStyle = bandColor(motionSmoothed.left); camCtx.fillRect(0,0,bw,112);
-      camCtx.fillStyle = bandColor(motionSmoothed.center); camCtx.fillRect(bw,0,bw,112);
-      camCtx.fillStyle = bandColor(motionSmoothed.right); camCtx.fillRect(bw*2,0,bw,112);
+      camCtx.clearRect(0,0,130,97);
+      var alpha = Math.min(0.75, motionTotalSmoothed/90);
+      camCtx.fillStyle = 'rgba(255,209,102,'+alpha+')';
+      camCtx.fillRect(0,0,130,97);
 
+      paceWindow.push(motionTotalSmoothed);
+      if(paceWindow.length>30) paceWindow.shift();
+      var avg = paceWindow.reduce(function(a,b){return a+b;},0)/Math.max(1,paceWindow.length);
       var now = performance.now();
-      var sideMotion = motionSmoothed.left + motionSmoothed.right;
-      if(motionSmoothed.total > 25 && now-lastLaneChange > 260){
-        if(motionSmoothed.left > motionSmoothed.right*1.3 && motionSmoothed.left > 12){
-          moveLane(-1); lastLaneChange = now;
-        } else if(motionSmoothed.right > motionSmoothed.left*1.3 && motionSmoothed.right > 12){
-          moveLane(1); lastLaneChange = now;
-        } else if(sideMotion < 8 && Math.abs(state.targetLane-1) > 0.3 && now-lastLaneChange>500){
-          state.targetLane = 1;
-        }
-      }
-
-      runPaceWindow.push(motionSmoothed.total);
-      if(runPaceWindow.length>30) runPaceWindow.shift();
-      var avgPace = runPaceWindow.reduce(function(a,b){return a+b;},0)/Math.max(1,runPaceWindow.length);
-      var topRatio = motionSmoothed.top/(motionSmoothed.total+1);
-      if(now-lastJumpTime > 700 && motionSmoothed.total > avgPace*1.6+30 && topRatio > 0.55){
+      // Any clear motion spike (jumping, waving, stepping) triggers a jump — forgiving for kids
+      if(now-lastJumpTime>550 && motionTotalSmoothed > Math.max(18, avg*1.35+12)){
         jump(); lastJumpTime = now;
       }
     }
     prevFrame = new Uint8ClampedArray(data);
   }
 
-  var camLoopHandle = null;
-  function camLoop(){
-    if(!camActive) return;
-    analyzeFrame();
-    camLoopHandle = requestAnimationFrame(camLoop);
-  }
+  var camLoopHandle=null;
+  function camLoop(){ if(!camActive) return; analyzeFrame(); camLoopHandle = requestAnimationFrame(camLoop); }
 
   function startCamera(){
     camStatus.textContent = 'Đang xin quyền camera...';
     navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:320}, height:{ideal:240}}, audio:false})
       .then(function(stream){
-        camStream = stream;
         camVideo.srcObject = stream;
         camActive = true;
         camPanel.classList.remove('hidden');
         camStatus.textContent = '';
-        camVideo.onloadedmetadata = function(){
-          camVideo.play();
-          camLoop();
-          startGame();
-        };
+        camVideo.onloadedmetadata = function(){ camVideo.play(); camLoop(); startGame(); };
       })
       .catch(function(err){
-        camStatus.textContent = 'Không mở được camera (' + (err && err.name ? err.name : 'lỗi') + '). Dùng phím mũi tên hoặc chạm màn hình nhé.';
-        enableTouchControls();
+        camStatus.textContent = 'Không mở được camera (' + (err && err.name ? err.name : 'lỗi') + '). Dùng phím cách hoặc chạm màn hình nhé.';
       });
   }
 
   document.getElementById('btnCam').addEventListener('click', startCamera);
-  document.getElementById('btnKeys').addEventListener('click', function(){
-    enableTouchControls();
-    startGame();
-  });
+  document.getElementById('btnKeys').addEventListener('click', function(){ startGame(); });
 
   document.getElementById('camToggle').addEventListener('click', function(){
     var wrap = document.getElementById('camWrap');
