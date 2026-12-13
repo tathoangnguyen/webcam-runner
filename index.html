@@ -316,7 +316,6 @@
   }
 
   function jump(){
-    console.log('[DBG] jump() called onGround='+state.onGround+' dist='+Math.floor(state.distance));
     if(state.onGround){
       state.vy = JUMP_VY;
       state.onGround = false;
@@ -328,7 +327,6 @@
     var type = OBS_TYPES[Math.floor(Math.random()*OBS_TYPES.length)];
     var h = (type==='bush') ? 38+Math.random()*8 : (type==='rock' ? 40+Math.random()*10 : 46+Math.random()*8);
     var w = (type==='bush') ? 58 : (type==='rock'? 50 : 38);
-    console.log('[DBG] spawn type='+type+' w='+w.toFixed(1)+' h='+h.toFixed(1)+' dist='+Math.floor(state.distance)+' W='+W);
     state.obstacles.push({x:W+60, type:type, w:w, h:h, passed:false});
   }
 
@@ -347,7 +345,7 @@
     state.spawnDist -= state.speed;
     if(state.spawnDist <= 0){
       spawnObstacle();
-      state.spawnDist = 260 + Math.random()*120;
+      state.spawnDist = 300 + Math.random()*140;
     }
 
     var scaleFactor = W/480;
@@ -357,12 +355,10 @@
       if(o.x < -80){ state.obstacles.splice(i,1); continue; }
       if(!o.passed){
         var dx = Math.abs(o.x - PLAYER_X);
-        if(dx < (o.w*0.42*scaleFactor + 9*scaleFactor)){
+        if(dx < (o.w*0.36*scaleFactor + 5*scaleFactor)){
           var obsTopY = -o.h*scaleFactor;
-          var playerBottomAllowance = state.playerY + ( -14*scaleFactor ); // generous forgiveness for kids
-          console.log('[DBG] collide-check dist='+Math.floor(state.distance)+' playerY='+state.playerY.toFixed(1)+' onGround='+state.onGround+' dx='+dx.toFixed(1)+' thresh='+(o.w*0.42*scaleFactor + 9*scaleFactor).toFixed(1)+' obsTopY='+obsTopY.toFixed(1)+' allowance='+playerBottomAllowance.toFixed(1)+' type='+o.type);
-          if(playerBottomAllowance > obsTopY*0.5){
-            console.log('[DBG] GAMEOVER TRIGGERED dist='+Math.floor(state.distance));
+          var playerBottomAllowance = state.playerY + ( -18*scaleFactor ); // generous forgiveness for kids
+          if(playerBottomAllowance > obsTopY*0.42){
             gameOver(); return;
           }
         }
